@@ -2,6 +2,11 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://aiueone.github.io/one/</loc></url>
 <url><loc>https://aiueone.github.io/one/about/</loc></url>
+<url><loc>https://aiueone.github.io/one/moneytalk/</loc></url>
 <url><loc>https://aiueone.github.io/one/taxtalk/</loc></url>
+<url><loc>https://aiueone.github.io/one/taxtalk/cek-kondisi/</loc></url>
+<url><loc>https://aiueone.github.io/one/taxtalk/kalkulator/</loc></url>
+<url><loc>https://aiueone.github.io/one/taxtalk/kalender/</loc></url>
+<url><loc>https://aiueone.github.io/one/kamus/</loc></url>
 <url><loc>https://aiueone.github.io/one/contact/</loc></url>
 </urlset>
