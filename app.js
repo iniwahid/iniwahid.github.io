@@ -27,9 +27,17 @@ const kalender=(el,y,m,s)=>{const akhir=new Date(y,m+1,0).getDate(),geser=(new D
 const sisa=(y,m,d)=>Math.round((new Date(y,m,d)-new Date(...T))/864e5);
 
 // Cuplikan di Home
-if($('hcal')){kalender($('hcal'),T[0],T[1]);$('hbl').textContent=B[T[1]]+' '+T[0];
+const Q=[['SPT nihil tidak perlu dilaporkan.',0,'Nihil artinya tidak ada pajak yang kurang dibayar. Kewajiban lapornya tetap ada, kecuali kamu termasuk kelompok yang dikecualikan.'],
+ ['Belum pernah disurati kantor pajak, berarti pajakku aman.',0,'Belum disurati bukan berarti sudah beres. Umumnya kekurangan pajak masih bisa ditagih sampai lima tahun ke belakang, lengkap dengan sanksinya.'],
+ ['NIK dipakai sebagai NPWP untuk orang pribadi penduduk Indonesia.',1,'NIK yang sudah dipadankan berfungsi sebagai NPWP 16 digit.'],
+ ['Naik lapisan tarif membuat seluruh penghasilan kena tarif lebih tinggi.',0,'Tarif PPh orang pribadi berlapis. Tarif lebih tinggi hanya mengenai bagian penghasilan yang melewati batas lapisannya.'],
+ ['Kreator konten dan freelancer bisa pakai PPh final 0,5%.',0,'Penghasilan dari pekerjaan bebas tidak termasuk PPh final 0,5% menurut PP 20/2026. Pajaknya dihitung dengan tarif umum, bisa lewat pembukuan atau norma.'],
+ ['Telat lapor SPT Tahunan pribadi kena denda Rp100.000.',1,'Itu denda administrasi untuk orang pribadi. Untuk badan, dendanya Rp1.000.000.'],
+ ['PPN yang dipungut dari pelanggan adalah pendapatan usaha.',0,'PPN itu titipan untuk negara. Di pembukuan, PPN Keluaran dicatat sebagai utang, bukan penjualan.'],
+ ['Catatan uang pribadi dan usaha sebaiknya dipisah.',1,'Kalau tercampur, laba usaha sulit dihitung dan angka di SPT sulit ditelusuri.']];
+if($('sp')){const j=now.getHours(),[x,y]=j<4||j>17?['Selamat malam.','Jangan lupa istirahat, ya']:j<11?['Selamat pagi.','Udah ngopi belum?']:j<15?['Selamat siang.','Udah makan belum?']:['Selamat sore.','Masih semangat, kan?'];$('sp').textContent=x;$('sq').textContent=y;
  const {t:d,j:t}=[...tenggat(T[0],T[1]),...tenggat(T[1]===11?T[0]+1:T[0],(T[1]+1)%12)].find(x=>x.t>=new Date(...T)),s=sisa(d.getFullYear(),d.getMonth(),d.getDate());
- $('hs').textContent=s?s+' hari':'Hari ini';$('ht').textContent=t}
+ $('hs').textContent=s?s+' hari lagi':'Hari ini';$('ht').textContent=t+', '+d.getDate()+' '+B[d.getMonth()]}
 
 // Kalender TaxTalk
 if($('kcal')){let y=T[0],m=T[1],f='';
@@ -144,18 +152,54 @@ if($('kam')){let j='';const it=[...$('kam').children],tb=[...document.querySelec
 
 // Kuis
 if($('qt')){
- const Q=[['SPT nihil tidak perlu dilaporkan.',0,'Nihil artinya tidak ada pajak yang kurang dibayar. Kewajiban lapornya tetap ada, kecuali kamu termasuk kelompok yang dikecualikan.'],
- ['Belum pernah disurati kantor pajak, berarti pajakku aman.',0,'Belum disurati bukan berarti sudah beres. Umumnya kekurangan pajak masih bisa ditagih sampai lima tahun ke belakang, lengkap dengan sanksinya.'],
- ['NIK dipakai sebagai NPWP untuk orang pribadi penduduk Indonesia.',1,'NIK yang sudah dipadankan berfungsi sebagai NPWP 16 digit.'],
- ['Naik lapisan tarif membuat seluruh penghasilan kena tarif lebih tinggi.',0,'Tarif PPh orang pribadi berlapis. Tarif lebih tinggi hanya mengenai bagian penghasilan yang melewati batas lapisannya.'],
- ['Kreator konten dan freelancer bisa pakai PPh final 0,5%.',0,'Penghasilan dari pekerjaan bebas tidak termasuk PPh final 0,5% menurut PP 20/2026. Pajaknya dihitung dengan tarif umum, bisa lewat pembukuan atau norma.'],
- ['Telat lapor SPT Tahunan pribadi kena denda Rp100.000.',1,'Itu denda administrasi untuk orang pribadi. Untuk badan, dendanya Rp1.000.000.'],
- ['PPN yang dipungut dari pelanggan adalah pendapatan usaha.',0,'PPN itu titipan untuk negara. Di pembukuan, PPN Keluaran dicatat sebagai utang, bukan penjualan.'],
- ['Catatan uang pribadi dan usaha sebaiknya dipisah.',1,'Kalau tercampur, laba usaha sulit dihitung dan angka di SPT sulit ditelusuri.']];
  let q=0,ok=0;
  const show=()=>{$('qn').textContent=`${q+1} dari ${Q.length}`;$('qt').textContent=Q[q][0];$('jawab').hidden=$('next').hidden=true;$('mitos').hidden=$('fakta').hidden=false};
  const jawab=v=>{const r=v===Q[q][1];ok+=r;$('jawab').innerHTML=`<strong>${r?'Betul':'Belum tepat'}, ini ${Q[q][1]?'fakta':'mitos'}.</strong>${Q[q][2]}`;$('jawab').hidden=$('next').hidden=false;$('mitos').hidden=$('fakta').hidden=true;$('next').textContent=q<Q.length-1?'Lanjut':'Lihat skor';$('next').focus({preventScroll:true})};
  $('mitos').addEventListener('click',()=>jawab(0));$('fakta').addEventListener('click',()=>jawab(1));
  $('next').addEventListener('click',()=>{q++;if(q<Q.length)return show();if(q>Q.length){q=ok=0;return show()}
   $('qn').textContent='Selesai';$('qt').textContent=`Skormu ${ok} dari ${Q.length}.`;$('jawab').textContent=ok===Q.length?'Semua benar. Mantap!':'Yang belum tepat bisa dicoba lagi.';$('next').textContent='Ulangi kuis'})}
+
+// Game di Home: Lari dari Denda
+if($('gc')){
+ const cv=$('gc'),x=cv.getContext('2d'),H=320,G=262,TIPS=['Simpan bukti potong sejak awal. Kamu yang di bulan Maret bakal berterima kasih.','Telat lapor SPT Tahunan pribadi dendanya Rp100.000. Lumayan buat ngopi.','Pisahkan rekening pribadi dan usaha, biar untungnya kelihatan.','Catat pengeluaran lima menit sebelum tidur. Besok sudah lupa soalnya.','Omzet bukan untung. Kurangi dulu semua modalnya.','SPT Tahunan pribadi umumnya paling lambat 31 Maret. Jangan nunggu tanggal 30.'];
+ let W=900,X=92,akhir=0,k=1,on=false,raf=0,last=0,t=0,sp,y,vy,tahan,obs,it,poin,jarak2,nx,kota,pop,tip=Math.floor(Math.random()*TIPS.length),best=0;
+ try{best=+localStorage.getItem('denda')||0}catch{}
+ $('gb').textContent=best;
+ const kotak=(a,b,c,d,r,f)=>{x.fillStyle=f;x.beginPath();x.roundRect(a,b,c,d,r);x.fill()},teks=(s,a,b,z,f)=>{x.fillStyle=f;x.font=`800 ${z}px "Plus Jakarta Sans",sans-serif`;x.textAlign='center';x.fillText(s,a,b)};
+ const ulang=()=>{t=0;sp=330;y=0;vy=0;tahan=false;obs=[];it=[];pop=[];poin=0;jarak2=0;nx=1.1};
+ const ukur=()=>{const r=cv.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);if(!r.width)return;k=r.height/H;W=r.width/k;X=W<520?58:92;cv.width=r.width*d;cv.height=r.height*d;x.setTransform(k*d,0,0,k*d,0,0);
+  let s=7;const a=()=>(s=(s*16807)%2147483647)/2147483647;kota=[0,1].map(l=>{const o=[];let p=0;while(p<1500){const w=46+a()*60;o.push([p,w,(l?50:90)+a()*(l?75:110),a()]);p+=w+(l?14:6)}return{o,p}});gambar()};
+ const latar=()=>{const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0a1d30');g.addColorStop(.75,'#17426d');g.addColorStop(1,'#2B6CB0');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const m=x.createRadialGradient(W*.8,66,4,W*.8,66,90);m.addColorStop(0,'#e3f1ff');m.addColorStop(.26,'#e3f1ff');m.addColorStop(.3,'#9ccaf74d');m.addColorStop(1,'#9ccaf700');x.fillStyle=m;x.fillRect(0,0,W,H);
+  kota.forEach(({o,p},l)=>{const g=(jarak2*(l?.28:.12))%p;for(const n of[0,1])for(const [a,w,h,r] of o){const b=a-g+n*p;if(b>W||b+w<0)continue;kotak(b,G-h,w,h+4,[8,8,0,0],l?'#143a5f':'#112f4d');x.fillStyle=l?'#ffc65c':'#9ccaf7';x.globalAlpha=l?.75:.28;for(let i=0;i<Math.floor(w/16)-1;i++)for(let j=0;j<Math.floor(h/22)-1;j++)if((i*7+j*5+Math.floor(r*9))%4===0)x.fillRect(b+11+i*16,G-h+13+j*22,6,9);x.globalAlpha=1}});
+  x.fillStyle='#0F2942';x.fillRect(0,G,W,H-G);x.shadowColor='#6de0ff';x.shadowBlur=12;x.fillStyle='#9fe9ff';x.fillRect(0,G,W,3);x.shadowBlur=0;x.fillStyle='#2B6CB0';for(let i=-(jarak2%90);i<W;i+=90)x.fillRect(i,G+26,42,4)};
+ const kalku=()=>{const b=G-y,a=t*16,di=y>0,p=di?0:Math.abs(Math.sin(a))*3;x.save();x.translate(X,b-p);x.fillStyle='#0a1d3066';x.beginPath();x.ellipse(0,y+p+5,24-Math.min(y,140)*.08,4,0,0,7);x.fill();
+  x.strokeStyle='#ffb733';x.lineWidth=6;x.lineCap='round';for(const s of[1,-1]){const q=di?s*9:Math.sin(a)*12*s;x.beginPath();x.moveTo(s*8,-16);x.lineTo(s*6+q,di?-4:-3-Math.max(0,Math.cos(a)*s)*7);x.stroke()}
+  x.rotate(di?-.1:.05);kotak(-23,-70,46,56,11,'#e3f1ff');kotak(-23,-70,46,8,[11,11,0,0],'#fff');kotak(-17,-62,34,20,6,'#0F2942');
+  x.fillStyle='#7ff0ff';const kd=t%3<.12;if(!on&&t>0){x.lineWidth=2.5;x.strokeStyle='#7ff0ff';for(const e of[-7,8]){x.beginPath();x.moveTo(e-3,-55);x.lineTo(e+3,-49);x.moveTo(e+3,-55);x.lineTo(e-3,-49);x.stroke()}}else for(const e of[-6,9]){x.beginPath();x.roundRect(e-3,kd?-53:-57,6,kd?2:10,3);x.fill()}
+  for(let i=0;i<3;i++)for(let j=0;j<2;j++)kotak(-16+i*12,-37+j*10,8,7,2.5,i===2?'#D97706':'#2B6CB0');x.restore()};
+ const rint=o=>{x.save();x.translate(o.x,G);if(o.j===0){kotak(0,-38,54,38,7,'#D92D20');x.strokeStyle='#ffb4ae';x.lineWidth=2.5;x.beginPath();x.moveTo(3,-34);x.lineTo(27,-18);x.lineTo(51,-34);x.stroke();teks('DENDA',27,-5,11,'#fff')}else if(o.j===1){kotak(0,-54,46,54,8,'#fff');kotak(0,-54,46,16,[8,8,0,0],'#D92D20');teks('31',23,-13,23,'#0F2942');kotak(9,-59,5,10,2.5,'#c5d5e5');kotak(32,-59,5,10,2.5,'#c5d5e5')}else{for(let i=0;i<3;i++)kotak(i%2*4,-22*(i+1),58,20,5,['#D97706','#ffb733','#D97706'][i]);teks('NUNGGAK',31,-28,10,'#0F2942')}x.restore()};
+ const brg=o=>{const g=Math.sin(t*5+o.x*.01)*3;x.save();x.translate(o.x,G-o.y+g);if(o.n){kotak(-11,-15,22,30,4,'#fff');x.fillStyle='#2B6CB0';for(const i of[-8,-2,4])x.fillRect(-6,i,12,2.5)}else{x.scale(Math.max(.25,Math.abs(Math.cos(t*3+o.y))),1);x.fillStyle='#D97706';x.beginPath();x.arc(0,0,14,0,7);x.fill();x.fillStyle='#ffc65c';x.beginPath();x.arc(0,0,11,0,7);x.fill();teks('Rp',0,4,10,'#8a4b00')}x.restore()};
+ const gambar=()=>{latar();it.forEach(brg);obs.forEach(rint);kalku();pop.forEach(p=>{x.globalAlpha=Math.max(0,1-p.t*1.6);teks(p.s,p.x,p.y-p.t*50,17,'#ffc65c');x.globalAlpha=1})};
+ const LB=[54,46,62],TB=[38,54,66];
+ const selesai=()=>{on=false;akhir=performance.now();const s=Math.floor(poin),rk=s>best;if(rk){best=s;try{localStorage.setItem('denda',s)}catch{}$('gb').textContent=s}
+  $('gh').textContent=rk?`Rekor baru, ${s}!`:`Kena juga. Skormu ${s}`;$('gt').textContent=TIPS[tip++%TIPS.length];$('gm').textContent='Lari lagi';$('go').hidden=false};
+ const jalan=n=>{if(!on)return;const d=Math.min((n-last)/1000,.034);last=n;t+=d;sp=Math.min(330+t*8,760)*Math.min(1,Math.max(.8,W/700));jarak2+=sp*d;poin+=d*10;
+  vy-=(tahan&&vy>0?1900:3000)*d;y=Math.max(0,y+vy*d);if(!y)vy=0;
+  nx-=d;if(nx<=0){const j=t<6?Math.floor(Math.random()*2):Math.floor(Math.random()*3);obs.push({x:W+20,j});nx=.95+Math.random()*.85;const u=W+20+sp*nx*.5,tg=Math.random()<.5?34:112;for(let i=0;i<3;i++)it.push({x:u+i*36-36,y:tg,n:i===1&&Math.random()<.4})}
+  obs.forEach(o=>o.x-=sp*d);it.forEach(o=>o.x-=sp*d);obs=obs.filter(o=>o.x>-80);
+  it=it.filter(o=>{if(Math.abs(o.x-X)<32&&Math.abs(o.y-(y+40))<46){const v=o.n?25:10;poin+=v;pop.push({x:o.x,y:G-o.y-16,t:0,s:'+'+v});return false}return o.x>-30});pop.forEach(p=>p.t+=d);pop=pop.filter(p=>p.t<.65);
+  const kena=obs.some(o=>o.x+7<X+17&&o.x+LB[o.j]-7>X-17&&y<TB[o.j]-7);$('gs').textContent=Math.floor(poin);if(kena)selesai();gambar();if(on)raf=requestAnimationFrame(jalan)};
+ const mulai=()=>{ulang();on=true;$('go').hidden=true;last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(jalan);cv.focus({preventScroll:true})};
+ const lompat=()=>{if(on&&y<=0){vy=690;tahan=true}};
+ $('gm').addEventListener('click',mulai);cv.addEventListener('pointerdown',e=>{if(on){e.preventDefault();lompat()}});addEventListener('pointerup',()=>tahan=false);addEventListener('pointercancel',()=>tahan=false);
+ addEventListener('keydown',e=>{if(!['Space','ArrowUp'].includes(e.code)||!(on||document.activeElement===cv))return;e.preventDefault();if(on){if(!e.repeat)lompat()}else if(!e.repeat&&performance.now()-akhir>600)mulai()});addEventListener('keyup',e=>{if(['Space','ArrowUp'].includes(e.code))tahan=false});
+ const jeda=()=>{if(!on)return;on=false;$('gh').textContent='Istirahat dulu';$('gt').textContent='Game berhenti karena kamu pindah. Mulai lagi kapan saja.';$('gm').textContent='Lari lagi';$('go').hidden=false};
+ document.addEventListener('visibilitychange',()=>document.hidden&&jeda());new IntersectionObserver(e=>e[0].isIntersecting||jeda()).observe(cv);
+ ulang();it=[{x:330,y:112},{x:366,y:112,n:1},{x:402,y:112}];obs=[{x:520,j:1}];new ResizeObserver(ukur).observe(cv);ukur();document.fonts?.ready.then(()=>on||gambar())}
+
+// Grafik pasar, dimuat saat bagiannya hampir terlihat
+document.querySelectorAll('.tv').forEach(el=>{const gagal=()=>{if(!el.querySelector('iframe'))el.innerHTML=`<div class="tvx"><p>Grafiknya belum bisa dimuat di sini.</p><a class="btn" href="${el.dataset.u}" target="_blank" rel="noopener">Lihat di TradingView</a></div>`};
+ const o=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;o.disconnect();el.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+  const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';s.async=true;s.onerror=gagal;s.textContent=JSON.stringify({symbol:el.dataset.tv,width:'100%',height:'100%',locale:'id',dateRange:'3M',noTimeScale:true,colorTheme:'light',isTransparent:true,autosize:true,largeChartUrl:''});el.firstChild.append(s);setTimeout(gagal,8000)},{rootMargin:'300px'});o.observe(el)});
 }
