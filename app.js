@@ -182,8 +182,23 @@ if($('gc')){
  const brg=o=>{const g=Math.sin(t*5+o.x*.01)*3;x.save();x.translate(o.x,G-o.y+g);if(o.n){kotak(-11,-15,22,30,4,'#fff');x.fillStyle='#2B6CB0';for(const i of[-8,-2,4])x.fillRect(-6,i,12,2.5)}else{x.scale(Math.max(.25,Math.abs(Math.cos(t*3+o.y))),1);x.fillStyle='#D97706';x.beginPath();x.arc(0,0,14,0,7);x.fill();x.fillStyle='#ffc65c';x.beginPath();x.arc(0,0,11,0,7);x.fill();teks('Rp',0,4,10,'#8a4b00')}x.restore()};
  const gambar=()=>{latar();it.forEach(brg);obs.forEach(rint);kalku();pop.forEach(p=>{x.globalAlpha=Math.max(0,1-p.t*1.6);teks(p.s,p.x,p.y-p.t*50,17,'#ffc65c');x.globalAlpha=1})};
  const LB=[54,46,62],TB=[38,54,66];
+ // Papan rekor. Isi PAPAN dengan alamat Apps Script supaya terlihat semua pengunjung; kosong berarti hanya di perangkat ini.
+ const PAPAN='',MAKS=5,rapi=s=>String(s).normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim().slice(0,12),
+ KASAR=['anjing','anjir','anjg','bangsat','kontol','memek','ngentot','entot','jancok','jancuk','goblok','goblog','tolol','bajingan','lonte','pelacur','pantek','kimak','fuck','bitch','jembut','porn','bokep'],KATA=['asu','tai','babi','bego','ngewe','perek','sex','dick','puki','kntl','mmk'],
+ kasar=s=>{const r=t=>t.replace(/(.)\1+/g,'$1'),l=r(s.toLowerCase().replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'}[c])));return KASAR.some(k=>l.replace(/ /g,'').includes(r(k)))||l.split(' ').concat(l.replace(/ /g,'')).some(w=>KATA.includes(w))},
+ susun=a=>{const m=new Map;(Array.isArray(a)?a:[]).forEach(o=>{const n=rapi(o?.n??''),s=Math.floor(+o?.s);if(!n||!(s>0)||kasar(n))return;const c=n.toLowerCase();if(!m.has(c)||m.get(c).s<s)m.set(c,{n,s})});return[...m.values()].sort((a,b)=>b.s-a.s).slice(0,MAKS)};
+ let papan=[],siap=!PAPAN,skor=0;
+ const lukis=ku=>{$('pl').replaceChildren(...Array.from({length:MAKS},(_,i)=>{const o=papan[i],li=document.createElement('li'),n=document.createElement('span'),s=document.createElement('b');n.textContent=o?o.n:i===papan.length?'Kamu?':'...';s.textContent=o?o.s:'';if(!o)li.className='ksg';else if(ku&&o.n.toLowerCase()===ku.toLowerCase())li.className='ku';li.append(n,s);return li}))},
+ kirim=async isi=>{const c=new AbortController,w=setTimeout(()=>c.abort(),12000);try{const r=await fetch(PAPAN,isi?{method:'POST',body:JSON.stringify(isi),signal:c.signal}:{signal:c.signal}),d=await r.json();if(!d.ok)throw 0;papan=susun(d.papan);siap=true}finally{clearTimeout(w)}},
+ catatan=()=>$('pk').textContent=!PAPAN?'di perangkat ini':siap?'':'belum bisa dibuka';
+ if(PAPAN){$('pk').textContent='memuat...';kirim().catch(()=>{}).finally(()=>{catatan();lukis()})}else{try{papan=susun(JSON.parse(localStorage.getItem('papan')))}catch{}catatan()}lukis();
+ const tanya=v=>{$('gf').hidden=!v;$('gl').hidden=v;$('gm').classList.toggle('cta',!v);if(v)$('gt').textContent='Skormu masuk top 5! Tinggalin nama, yuk.'};
+ $('gf').addEventListener('submit',async e=>{e.preventDefault();const n=rapi($('gn').value);if(n.length<2){$('gp').textContent='Minimal dua huruf, ya.';return}if(kasar(n)){$('gp').textContent='Pakai nama yang lebih ramah, yuk.';return}
+  $('gk').disabled=true;$('gp').textContent='Menyimpan...';try{if(PAPAN)await kirim({n,s:skor});else{papan=susun([...papan,{n,s:skor}]);localStorage.setItem('papan',JSON.stringify(papan))}try{localStorage.setItem('nama',n)}catch{}
+   lukis(n);catatan();tanya(false);const i=papan.findIndex(o=>o.n.toLowerCase()===n.toLowerCase());$('gt').textContent=i<0?'Makasih sudah main. Papannya keburu penuh, coba lagi yuk.':`${n}, kamu di urutan ${i+1}. Mampir lagi buat jaga posisimu, ya.`;$('gp').textContent='';$('gm').focus({preventScroll:true})}
+  catch{$('gp').textContent='Belum tersimpan. Coba sekali lagi, ya.'}$('gk').disabled=false});
  const selesai=()=>{on=false;akhir=performance.now();const s=Math.floor(poin),rk=s>best;if(rk){best=s;try{localStorage.setItem('denda',s)}catch{}$('gb').textContent=s}
-  $('gh').textContent=rk?`Rekor baru, ${s}!`:`Kena juga. Skormu ${s}`;$('gt').textContent=TIPS[tip++%TIPS.length];$('gm').textContent='Lari lagi';$('go').hidden=false};
+  $('gh').textContent=rk?`Rekor baru, ${s}!`:`Kena juga. Skormu ${s}`;$('gt').textContent=TIPS[tip++%TIPS.length];$('gm').textContent='Lari lagi';$('gp').textContent='';skor=s;const msk=siap&&s>=30&&(papan.length<MAKS||s>papan[papan.length-1].s);tanya(msk);if(msk&&!$('gn').value)try{$('gn').value=localStorage.getItem('nama')||''}catch{}$('go').hidden=false};
  const jalan=n=>{if(!on)return;const d=Math.min((n-last)/1000,.034);last=n;t+=d;sp=Math.min(330+t*8,760)*Math.min(1,Math.max(.8,W/700));jarak2+=sp*d;poin+=d*10;
   vy-=(tahan&&vy>0?1900:3000)*d;y=Math.max(0,y+vy*d);if(!y)vy=0;
   nx-=d;if(nx<=0){const j=t<6?Math.floor(Math.random()*2):Math.floor(Math.random()*3);obs.push({x:W+20,j});nx=.95+Math.random()*.85;const u=W+20+sp*nx*.5,tg=Math.random()<.5?34:112;for(let i=0;i<3;i++)it.push({x:u+i*36-36,y:tg,n:i===1&&Math.random()<.4})}
@@ -194,7 +209,7 @@ if($('gc')){
  const lompat=()=>{if(on&&y<=0){vy=690;tahan=true}};
  $('gm').addEventListener('click',mulai);cv.addEventListener('pointerdown',e=>{if(on){e.preventDefault();lompat()}});addEventListener('pointerup',()=>tahan=false);addEventListener('pointercancel',()=>tahan=false);
  addEventListener('keydown',e=>{if(!['Space','ArrowUp'].includes(e.code)||!(on||document.activeElement===cv))return;e.preventDefault();if(on){if(!e.repeat)lompat()}else if(!e.repeat&&performance.now()-akhir>600)mulai()});addEventListener('keyup',e=>{if(['Space','ArrowUp'].includes(e.code))tahan=false});
- const jeda=()=>{if(!on)return;on=false;$('gh').textContent='Istirahat dulu';$('gt').textContent='Game berhenti karena kamu pindah. Mulai lagi kapan saja.';$('gm').textContent='Lari lagi';$('go').hidden=false};
+ const jeda=()=>{if(!on)return;on=false;tanya(false);$('gp').textContent='';$('gh').textContent='Istirahat dulu';$('gt').textContent='Game berhenti karena kamu pindah. Mulai lagi kapan saja.';$('gm').textContent='Lari lagi';$('go').hidden=false};
  document.addEventListener('visibilitychange',()=>document.hidden&&jeda());new IntersectionObserver(e=>e[0].isIntersecting||jeda()).observe(cv);
  ulang();it=[{x:330,y:112},{x:366,y:112,n:1},{x:402,y:112}];obs=[{x:520,j:1}];new ResizeObserver(ukur).observe(cv);ukur();document.fonts?.ready.then(()=>on||gambar())}
 
@@ -202,4 +217,7 @@ if($('gc')){
 document.querySelectorAll('.tv').forEach(el=>{const gagal=()=>{if(!el.querySelector('iframe'))el.innerHTML=`<div class="tvx"><p>Grafiknya belum bisa dimuat di sini.</p><a class="btn" href="${el.dataset.u}" target="_blank" rel="noopener">Lihat di TradingView</a></div>`};
  const o=new IntersectionObserver(e=>{if(!e[0].isIntersecting)return;o.disconnect();el.innerHTML='<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
   const s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js';s.async=true;s.onerror=gagal;s.textContent=JSON.stringify({symbol:el.dataset.tv,width:'100%',height:'100%',locale:'id',dateRange:'3M',noTimeScale:true,colorTheme:'light',isTransparent:true,autosize:true,largeChartUrl:''});el.firstChild.append(s);setTimeout(gagal,8000)},{rootMargin:'300px'});o.observe(el)});
+
+// Pintu ruang layanan terbuka saat terlihat
+if($('pintu')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const p=$('pintu');p.classList.add('rapat');const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){p.classList.remove('rapat');o.disconnect()}},{threshold:.35});o.observe(p)}
 }
