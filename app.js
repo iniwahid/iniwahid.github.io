@@ -183,7 +183,7 @@ if($('gc')){
  const gambar=()=>{latar();it.forEach(brg);obs.forEach(rint);kalku();pop.forEach(p=>{x.globalAlpha=Math.max(0,1-p.t*1.6);teks(p.s,p.x,p.y-p.t*50,17,'#ffc65c');x.globalAlpha=1})};
  const LB=[54,46,62],TB=[38,54,66];
  // Papan rekor. Isi PAPAN dengan alamat Apps Script supaya terlihat semua pengunjung; kosong berarti hanya di perangkat ini.
- const PAPAN='',MAKS=5,rapi=s=>String(s).normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim().slice(0,12),
+ const PAPAN='https://script.google.com/macros/s/AKfycbwS8AKf-6QHnZS6yV520B2NYpMxwt6pY2mfbAQp2DgV4fJhjau1nditE_vyVqfQMZOn/exec',MAKS=5,rapi=s=>String(s).normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim().slice(0,12),
  KASAR=['anjing','anjir','anjg','bangsat','kontol','memek','ngentot','entot','jancok','jancuk','goblok','goblog','tolol','bajingan','lonte','pelacur','pantek','kimak','fuck','bitch','jembut','porn','bokep'],KATA=['asu','tai','babi','bego','ngewe','perek','sex','dick','puki','kntl','mmk'],
  kasar=s=>{const r=t=>t.replace(/(.)\1+/g,'$1'),l=r(s.toLowerCase().replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'}[c])));return KASAR.some(k=>l.replace(/ /g,'').includes(r(k)))||l.split(' ').concat(l.replace(/ /g,'')).some(w=>KATA.includes(w))},
  susun=a=>{const m=new Map;(Array.isArray(a)?a:[]).forEach(o=>{const n=rapi(o?.n??''),s=Math.floor(+o?.s);if(!n||!(s>0)||kasar(n))return;const c=n.toLowerCase();if(!m.has(c)||m.get(c).s<s)m.set(c,{n,s})});return[...m.values()].sort((a,b)=>b.s-a.s).slice(0,MAKS)};
