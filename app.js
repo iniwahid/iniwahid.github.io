@@ -41,6 +41,58 @@ if($('sp')){const j=now.getHours(),[x,y]=j<4||j>17?['Selamat malam.','Jangan lup
  const {t:d,j:t}=[...tenggat(T[0],T[1]),...tenggat(T[1]===11?T[0]+1:T[0],(T[1]+1)%12)].find(x=>x.t>=new Date(...T)),s=sisa(d.getFullYear(),d.getMonth(),d.getDate());
  $('hs').textContent=s?s+' hari lagi':'Hari ini';$('ht').textContent=t+', '+d.getDate()+' '+B[d.getMonth()]}
 
+// Ucapan di laman Kalender: [tampil berapa hari, kalimat, kalimat biru, kata-kata kecil]. Kunci: nama di LIBUR, atau bulan-tanggal.
+// Urutan: libur hari ini, hari lain hari ini, batas SPT Tahunan, puasa, suasana beberapa hari, cuti bersama. Di luar itu kosong.
+const UCAP={'Tahun Baru Masehi':[7,'Happy','New Year!','Semoga tahun ini uangnya rapi, tenggatnya nggak ada yang kelewat.'],
+ 'Isra Mikraj':[1,'Selamat memperingati','Isra Mikraj','Semoga harimu penuh ketenangan.'],
+ 'Tahun Baru Imlek':[3,'Selamat','Tahun Baru Imlek','Semoga rezekinya lancar dan keluarganya sehat.'],
+ 'Nyepi':[1,'Selamat','Hari Raya Nyepi','Semoga heningnya membawa damai.'],
+ 'Idulfitri':[7,'Selamat','Idulfitri','Mohon maaf lahir dan batin.'],
+ 'Wafat Yesus Kristus':[1,'Selamat memperingati','Jumat Agung','Semoga damai selalu menyertai.'],
+ 'Paskah':[1,'Selamat','Paskah','Semoga membawa harapan baru.'],
+ 'Hari Buruh':[1,'Selamat','Hari Buruh','Terima kasih buat semua yang sudah bekerja keras.'],
+ 'Kenaikan Yesus Kristus':[1,'Selamat memperingati','Kenaikan Yesus Kristus','Semoga damai selalu menyertai.'],
+ 'Iduladha':[3,'Selamat','Iduladha','Semoga ikhlasnya membawa berkah.'],
+ 'Waisak':[1,'Selamat','Hari Raya Waisak','Semoga semua makhluk berbahagia.'],
+ 'Hari Lahir Pancasila':[1,'Selamat','Hari Lahir Pancasila','Beda-beda, tapi tetap saling bantu.'],
+ 'Tahun Baru Islam':[2,'Selamat','Tahun Baru Islam','Semoga langkah barunya dimudahkan.'],
+ 'Maulid Nabi':[1,'Selamat memperingati','Maulid Nabi','Semoga kita bisa meneladani kejujurannya.'],
+ 'Hari Kemerdekaan':[3,'Dirgahayu','Indonesia!','Merdeka negaranya, semoga merdeka juga keuanganmu.'],
+ 'Natal':[2,'Selamat','Natal','Semoga hangat dan damai bareng keluarga.'],
+ '4-6':[1,'Selamat','Hari Nelayan','Terima kasih, lauk kita datang dari kerja kerasmu.'],
+ '4-20':[1,'Selamat','Hari Konsumen','Simpan notanya, kenali hakmu.'],
+ '4-21':[1,'Selamat','Hari Kartini','Semua orang berhak paham keuangannya sendiri.'],
+ '5-2':[1,'Selamat','Hari Pendidikan','Belajar pajak sedikit-sedikit juga termasuk, lho.'],
+ '5-20':[1,'Selamat','Hari Kebangkitan Nasional','Yuk bangkit, mulai dari catatan yang rapi.'],
+ '6-10':[1,'Selamat','Hari Kewirausahaan','Semoga usahanya jalan, catatannya juga.'],
+ '7-5':[1,'Selamat','Hari Bank Indonesia','Yuk cinta, bangga, dan paham Rupiah.'],
+ '7-12':[1,'Selamat','Hari Koperasi','Maju bareng-bareng itu lebih enak.'],
+ '7-14':[2,'Selamat','Hari Pajak','Terima kasih sudah ikut membangun Indonesia.'],
+ '8-10':[1,'Selamat ulang tahun,','Pasar Modal Indonesia','Kenali dulu, baru investasi.'],
+ '8-12':[1,'Selamat','Hari UMKM','Usaha kecil, dampaknya besar.'],
+ '8-20':[1,'Selamat','Hari Menabung','Sedikit dulu nggak apa-apa, yang penting rutin.'],
+ '9-24':[1,'Selamat','Hari Tani','Terima kasih, nasi di piring kita berawal dari sawahmu.'],
+ '10-1':[1,'Selamat','Hari Bea Cukai','Terima kasih sudah menjaga pintu perdagangan negeri.'],
+ '10-2':[1,'Selamat','Hari Batik','Pakai batik apa hari ini?'],
+ '10-24':[1,'Selamat','Hari Ekonomi Kreatif','Idemu berharga, hargai juga pencatatannya.'],
+ '10-28':[1,'Selamat','Hari Sumpah Pemuda','Muda, kreatif, dan melek keuangan.'],
+ '10-30':[1,'Selamat','Hari Oeang','Yuk rawat rupiahmu, mulai dari mencatat.'],
+ '11-10':[1,'Selamat','Hari Pahlawan','Terima kasih untuk semua yang berjuang.'],
+ '11-25':[1,'Selamat','Hari Guru','Terima kasih, ilmunya kepakai terus.'],
+ '12-22':[1,'Selamat','Hari Ibu','Menteri keuangan terbaik di rumah.'],
+ '12-31':[1,'Sampai jumpa,','tahun ini','Tutup bukunya pelan-pelan, besok mulai lembar baru.']},
+// Ramadan pindah tiap tahun: [mulai, selesai]. Tambah tiap tahun bersama LIBUR
+PUASA={2027:['2-8','3-9']},
+// Libur yang tanggalnya sama tiap tahun, jalan walau LIBUR tahun itu belum diisi
+TETAP={'1-1':'Tahun Baru Masehi','5-1':'Hari Buruh','6-1':'Hari Lahir Pancasila','8-17':'Hari Kemerdekaan','12-25':'Natal'};
+const ucapan=(y,m,d)=>{const t=new Date(y,m,d),kun=x=>`${x.getMonth()+1}-${x.getDate()}`,k=kun(t),U=n=>UCAP[n]?.slice(1);
+ const h=U(LIBUR[y]?.[k])||U(TETAP[k])||U(k);if(h)return h;
+ const spt=tenggat(y,m).find(x=>+x.t===+t&&/^Lapor SPT Tahunan/.test(x.j));if(spt)return['Hari ini batas','lapor SPT Tahunan',`Buat ${/badan/.test(spt.j)?'badan usaha':'orang pribadi'}. Masih sempat, yuk selesaikan sekarang.`];
+ const no=s=>{const[a,b]=s.split('-');return a*100+ +b},p=PUASA[y];if(p&&no(k)>=no(p[0])&&no(k)<=no(p[1]))return['Selamat menunaikan','ibadah puasa','Semoga lancar sampai hari kemenangan.'];
+ for(let i=1;i<7;i++){const s=new Date(y,m,d-i),q=kun(s),n=LIBUR[s.getFullYear()]?.[q]||TETAP[q];for(const a of[n,q])if(UCAP[a]?.[0]>i)return U(a)}
+ if(CUTI[y]?.[k])return['Selamat','cuti bersama','Istirahat dulu, kerjaan bisa nanti.']};
+if($('ucap')){const u=ucapan(...T);if(u){const[a,b,c]=u;$('uc').textContent=a+' ';$('ub').textContent=b;$('us').textContent=c;$('ucap').hidden=false}}
+
 // Kalender TaxTalk
 if($('kcal')){let y=T[0],m=T[1],f='';
  const jarak=d=>{const s=sisa(d.getFullYear(),d.getMonth(),d.getDate());return s<0?'Sudah lewat':s?s+' hari lagi':'Hari ini'};
