@@ -1,3 +1,5 @@
+---
+---
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url><loc>https://iniwahid.github.io/</loc></url>
@@ -9,4 +11,9 @@
 <url><loc>https://iniwahid.github.io/taxtalk/kalender/</loc></url>
 <url><loc>https://iniwahid.github.io/kamus/</loc></url>
 <url><loc>https://iniwahid.github.io/contact/</loc></url>
-</urlset>
+<url><loc>https://iniwahid.github.io/baca/</loc></url>
+<url><loc>https://iniwahid.github.io/baca/edukasi/</loc></url>
+<url><loc>https://iniwahid.github.io/baca/berita/</loc></url>
+<url><loc>https://iniwahid.github.io/aturan/</loc></url>
+{% assign semua = site.tulisan | concat: site.aturan %}{% for t in semua %}<url><loc>{{ site.url }}{{ t.url }}</loc>{% assign ubah = t.dicek | default: t.tanggal %}{% if ubah and ubah != "" %}<lastmod>{{ ubah | date: "%Y-%m-%d" }}</lastmod>{% endif %}</url>
+{% endfor %}</urlset>

@@ -1,4 +1,6 @@
 {
+// Alamat Apps Script untuk papan skor dan komentar
+const PAPAN='https://script.google.com/macros/s/AKfycbwS8AKf-6QHnZS6yV520B2NYpMxwt6pY2mfbAQp2DgV4fJhjau1nditE_vyVqfQMZOn/exec';
 const $=i=>document.getElementById(i),now=new Date(),T=[now.getFullYear(),now.getMonth(),now.getDate()];
 const B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const rp=x=>'Rp'+Math.round(x).toLocaleString('id-ID');
@@ -146,8 +148,11 @@ if($('cek')){
   if(x==='lanjut'){n++;gambar(1)}if(x==='balik'){n--;gambar(1)}if(x==='ulang'){a={};n=0;gambar(1)}});gambar()}
 
 // Kamus
-if($('kam')){let j='';const it=[...$('kam').children],tb=[...document.querySelectorAll('#kjen button')];
- const saring=()=>{const c=$('kcari').value.trim().toLowerCase();let k=0;it.forEach(x=>{const ok=(!j||x.dataset.j===j)&&(!c||(x.querySelector('dt').firstChild.textContent+' '+x.querySelector('dd').textContent).toLowerCase().includes(c));x.hidden=!ok;k+=ok});$('kjum').textContent=k+' istilah';$('knol').hidden=k>0};
+// Daftar di kotak bergulir: penyaring menyembunyikan yang tidak cocok, lalu kotaknya kembali ke atas
+const kotak=(el,info)=>{const it=[...el.children],k=el.closest('.kotak'),n=document.createElement('p');n.className='ksg';n.hidden=true;n.textContent='Belum ada yang cocok. Coba kata lain, ya.';k.append(n);
+ return f=>{let c=0;it.forEach(x=>{x.hidden=!f(x);c+=!x.hidden});n.hidden=c>0;k.scrollTop=0;info(c);return c}};
+if($('kam')){let j='';const tb=[...document.querySelectorAll('#kjen button')],pilih=kotak($('kam'),k=>{$('kjum').textContent=k+' istilah';$('knol').hidden=k>0});
+ const saring=()=>{const c=$('kcari').value.trim().toLowerCase();pilih(x=>(!j||x.dataset.j===j)&&(!c||(x.querySelector('dt').firstChild.textContent+' '+x.querySelector('dd').textContent).toLowerCase().includes(c)))};
  $('kcari').addEventListener('input',saring);tb.forEach(b=>b.addEventListener('click',()=>{j=b.dataset.j;tb.forEach(x=>x.setAttribute('aria-pressed',x===b));saring()}))}
 
 // Kuis
@@ -183,7 +188,7 @@ if($('gc')){
  const gambar=()=>{latar();it.forEach(brg);obs.forEach(rint);kalku();pop.forEach(p=>{x.globalAlpha=Math.max(0,1-p.t*1.6);teks(p.s,p.x,p.y-p.t*50,17,'#ffc65c');x.globalAlpha=1})};
  const LB=[54,46,62],TB=[38,54,66];
  // Papan rekor. Isi PAPAN dengan alamat Apps Script supaya terlihat semua pengunjung; kosong berarti hanya di perangkat ini.
- const PAPAN='https://script.google.com/macros/s/AKfycbwS8AKf-6QHnZS6yV520B2NYpMxwt6pY2mfbAQp2DgV4fJhjau1nditE_vyVqfQMZOn/exec',MAKS=5,rapi=s=>String(s).normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim().slice(0,12),
+ const MAKS=5,rapi=s=>String(s).normalize('NFC').replace(/[^\p{L}\p{N} ]/gu,'').replace(/\s+/g,' ').trim().slice(0,12),
  KASAR=['anjing','anjir','anjg','bangsat','kontol','memek','ngentot','entot','jancok','jancuk','goblok','goblog','tolol','bajingan','lonte','pelacur','pantek','kimak','fuck','bitch','jembut','porn','bokep'],KATA=['asu','tai','babi','bego','ngewe','perek','sex','dick','puki','kntl','mmk'],
  kasar=s=>{const r=t=>t.replace(/(.)\1+/g,'$1'),l=r(s.toLowerCase().replace(/[013457]/g,c=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'}[c])));return KASAR.some(k=>l.replace(/ /g,'').includes(r(k)))||l.split(' ').concat(l.replace(/ /g,'')).some(w=>KATA.includes(w))},
  susun=a=>{const m=new Map;(Array.isArray(a)?a:[]).forEach(o=>{const n=rapi(o?.n??''),s=Math.floor(+o?.s);if(!n||!(s>0)||kasar(n))return;const c=n.toLowerCase();if(!m.has(c)||m.get(c).s<s)m.set(c,{n,s})});return[...m.values()].sort((a,b)=>b.s-a.s).slice(0,MAKS)};
@@ -220,4 +225,34 @@ document.querySelectorAll('.tv').forEach(el=>{const gagal=()=>{if(!el.querySelec
 
 // Pintu ruang layanan terbuka saat terlihat
 if($('pintu')&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const p=$('pintu');p.classList.add('rapat');const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){p.classList.remove('rapat');o.disconnect()}},{threshold:.35});o.observe(p)}
+
+// Baca Bentar: saring kategori dan salin tautan
+document.querySelectorAll('.bbl[data-saring]').forEach(el=>{const nm=el.dataset.saring,sk=el.closest('section'),kt=el.closest('.kotak'),tb=[...sk.querySelectorAll('.bbf button')],sl=[...sk.querySelectorAll('select[data-f]')],j=document.createElement('p');j.className='jml';j.setAttribute('aria-live','polite');kt.before(j);let q=$('acari');
+ if(nm!=='aturan'||!q){q=document.createElement('input');q.type='search';q.className='crt';q.placeholder='Cari tulisan, misalnya gaji atau laba';q.setAttribute('aria-label','Cari tulisan');j.before(q)}
+ const pilih=kotak(el,c=>{j.textContent=`${c} ${nm}${nm==='aturan'?(w=>w&&w!=='Umum'?` khusus ${w}, yang terbaru di atas. Aturan yang kena semua orang ada di pilihan Umum.`:', yang terbaru di atas')($('asia').value):''}`}),saring=()=>{const t=tb.find(x=>x.getAttribute('aria-pressed')==='true')?.dataset.b||'',w=q.value.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean);pilih(x=>(!t||x.dataset.b===t)&&sl.every(s=>!s.value||x.dataset[s.dataset.f].split('|').includes(s.value))&&w.every(k=>x.textContent.toLowerCase().includes(k)))},
+  topik=t=>{tb.forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===t));saring()};
+ tb.forEach(b=>b.addEventListener('click',()=>topik(b.dataset.b)));q.addEventListener('input',saring);sl.forEach(s=>s.addEventListener('change',saring));saring();
+ sk.querySelectorAll('[data-pilih]').forEach(b=>b.addEventListener('click',()=>{topik(b.dataset.pilih);$('daftar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}));
+ if(nm==='aturan'){const dari=()=>{const m=location.hash.match(/^#aturan-(pajak|keuangan)$/);if(m)topik(m[1]==='pajak'?'Pajak':'Keuangan')};dari();addEventListener('hashchange',dari)}});
+document.querySelectorAll('[data-salin]').forEach(b=>b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(b.dataset.salin);b.textContent='Tautan tersalin'}catch{prompt('Salin tautan ini:',b.dataset.salin)}setTimeout(()=>b.textContent='Salin tautan',2500)}))
+// Ukuran huruf bacaan, diingat di perangkat
+{const pas=v=>{document.documentElement.classList.toggle('hbs',v==='1');document.querySelectorAll('[data-hrf]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.hrf===v))};let v='0';try{v=localStorage.getItem('huruf')||'0'}catch{}pas(v);
+document.querySelectorAll('[data-hrf]').forEach(b=>b.addEventListener('click',()=>{pas(b.dataset.hrf);try{localStorage.setItem('huruf',b.dataset.hrf)}catch{}}))}
+// Kata yang diketuk di Ruang Baca langsung dicari di Istilah
+const kc=$('kcari'),cariKata=w=>{kc.value=w;kc.dispatchEvent(new Event('input',{bubbles:true}))};
+document.querySelectorAll('[data-cari]').forEach(x=>x.addEventListener('click',()=>{if(kc)cariKata(x.dataset.cari);else try{sessionStorage.setItem('cari',x.dataset.cari)}catch{}}));
+if(kc)try{const w=sessionStorage.getItem('cari');if(w){sessionStorage.removeItem('cari');cariKata(w)}}catch{}
+document.querySelector('[data-naik]')?.addEventListener('click',()=>{scrollTo({top:0});document.querySelector('.top a').focus({preventScroll:true})});
+// Submenu yang sedang dibuka selalu terlihat di layar sempit
+const geserSub=()=>document.querySelectorAll('.sub [aria-current]').forEach(x=>{const s=x.parentNode;s.scrollLeft=x.offsetLeft-s.offsetLeft-(s.clientWidth-x.offsetWidth)/2});
+geserSub();setTimeout(geserSub);addEventListener('hashchange',()=>setTimeout(geserSub));
+// Komentar tulisan, tersimpan di Google Sheet yang sama dengan papan skor dan tampil setelah disetujui
+document.querySelectorAll('.kom').forEach(s=>{const f=s.querySelector('form'),l=s.querySelector('.kml'),m=s.querySelector('.kms'),b=f.querySelector('button'),
+  baris=(k,x)=>{const e=document.createElement(k);e.textContent=x;return e},
+  minta=async o=>{const c=new AbortController,w=setTimeout(()=>c.abort(),15000);try{return await(await fetch(PAPAN+(o?'':'?k='+s.dataset.k),o?{method:'POST',body:JSON.stringify(o),signal:c.signal}:{signal:c.signal})).json()}finally{clearTimeout(w)}},
+  muat=async()=>{try{const d=await minta();if(!Array.isArray(d.komentar))throw 0;l.replaceChildren(...d.komentar.map(o=>{const i=document.createElement('li');i.append(baris('strong',o.n),baris('time',o.w),baris('p',o.t));if(o.b){const q=document.createElement('div');q.append(baris('strong','Balasan Wahid'),baris('p',o.b));i.append(q)}return i}));l.hidden=!d.komentar.length;s.hidden=false}catch{}};
+  // Bagian ini baru muncul kalau kode di Apps Script sudah bisa menjawab komentar
+  muat();
+  f.addEventListener('submit',async e=>{e.preventDefault();b.disabled=true;m.textContent='Mengirim...';const P={nama:'Nama itu belum bisa dipakai. Coba nama panggilan lain.',isi:'Komentarnya belum bisa dikirim. Coba pakai kata yang lebih enak dibaca.',tautan:'Komentar belum bisa memuat tautan. Tulis tanpa alamat web, ya.',ramai:'Lagi ramai. Coba lagi sebentar.',sibuk:'Lagi ramai. Coba lagi sebentar.'};
+   try{const d=await minta({k:s.dataset.k,n:f.n.value,t:f.t.value,w:f.w.value});if(d.ok&&d.masuk){m.textContent='Makasih! Komentarmu sudah masuk dan tampil setelah saya baca.';f.t.value=''}else m.textContent=P[d.pesan]||'Belum terkirim. Coba lagi, ya.'}catch{m.textContent='Belum terkirim. Cek internetmu, lalu coba lagi.'}b.disabled=false})});
 }

@@ -1,0 +1,1 @@
+{% if include.s and include.s != '' %}<span class="stt{% case include.s %}{% when 'Masih rencana' %} ren{% when 'Sudah diganti' %} gan{% when 'Sudah diubah' %} ubh{% when 'Berlaku sebagian' %} ubh{% when 'Dicabut' %} cab{% endcase %}">{{ include.s | escape }}</span>{% endif %}

@@ -1,0 +1,24 @@
+# Pengaturan Jekyll untuk GitHub Pages
+url: https://iniwahid.github.io
+timezone: Asia/Jakarta
+future: true
+collections:
+  tulisan:
+    output: true
+    permalink: /baca/:name/
+  aturan:
+    output: true
+    permalink: /aturan/:name/
+defaults:
+  - scope:
+      path: ""
+      type: tulisan
+    values:
+      layout: tulisan
+  - scope:
+      path: ""
+      type: aturan
+    values:
+      layout: tulisan
+kramdown:
+  auto_ids: false

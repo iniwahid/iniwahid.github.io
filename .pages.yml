@@ -1,0 +1,260 @@
+# Formulir menulis di app.pagescms.org
+media:
+  input: img/tulisan
+  output: /img/tulisan
+  categories: [image]
+  rename: safe
+content:
+  - name: tulisan
+    label: Tulisan
+    type: collection
+    path: _tulisan
+    filename: '{primary}.md'
+    create:
+      label: Tulis baru
+    view:
+      fields: [judul, jenis, topik, tanggal, published]
+      primary: judul
+      sort: [tanggal, judul]
+      search: [judul, jawaban]
+      default:
+        sort: tanggal
+        order: desc
+    fields:
+      - name: judul
+        label: Judul
+        description: Tulis sebagai pertanyaan, persis seperti orang mengetik di Google. Misalnya "Pajak itu apa?"
+        type: string
+        required: true
+      - name: jenis
+        label: Jenis
+        description: Berita tampil di Lagi Rame, untuk hal yang sedang terjadi. Edukasi tampil di Dari Nol, untuk penjelasan yang selalu kepakai.
+        type: select
+        required: true
+        default: Berita
+        options:
+          values: [Berita, Edukasi]
+      - name: tanggal
+        label: Tanggal tulisan
+        type: date
+        required: true
+      - name: topik
+        label: Topik
+        description: Keuangan muncul di MoneyTalk, Pajak muncul di TaxTalk.
+        type: select
+        required: true
+        options:
+          values: [Keuangan, Pajak]
+      - name: status
+        label: Status aturan
+        description: Kosongkan kalau tulisannya tips, bukan aturan.
+        type: select
+        options:
+          values: [Berlaku, Masih rencana, Sudah diganti]
+      - name: jawaban
+        label: Jawaban singkat
+        description: Satu atau dua kalimat. Ini yang muncul di Home dan di daftar bacaan.
+        type: text
+        required: true
+      - name: sorot
+        label: Taruh paling atas di Dari Nol
+        type: boolean
+        default: false
+      - name: celetuk
+        label: Pertanyaan tengah malam
+        description: Boleh kosong. Kalau diisi, muncul sebagai balon di Ruang Baca (lima terbaru). Tulis seperti isi kepala orang, misalnya "Jualan rame, kok uangnya nggak ada?"
+        type: string
+      - name: body
+        label: Maksudnya apa
+        description: Jelaskan dengan bahasa sehari-hari, lalu beri contoh angka.
+        type: rich-text
+      - name: kena
+        label: Kamu kena nggak?
+        description: Siapa yang terdampak dan apa yang perlu dilakukan.
+        type: text
+      - name: aturan
+        label: Aturan yang dibahas
+        type: reference
+        options:
+          collection: aturan
+          multiple: true
+          value: '{basename}'
+      - name: sumber
+        label: Sumber
+        type: object
+        list: true
+        fields:
+          - name: nama
+            label: Nama aturan atau artikel
+            type: string
+            required: true
+          - name: tautan
+            label: Tautan
+            type: string
+      - name: dicek
+        label: Terakhir dicek
+        type: date
+      - name: published
+        label: Tayangkan
+        description: Matikan kalau masih draf.
+        type: boolean
+        default: true
+  - name: aturan
+    label: Kata Aturan
+    type: collection
+    path: _aturan
+    filename: '{primary}.md'
+    create:
+      label: Tambah aturan
+    view:
+      fields: [judul, topik, nomor, status, published]
+      primary: judul
+      sort: [judul, topik]
+      search: [judul, jawaban]
+      default:
+        sort: judul
+        order: asc
+    fields:
+      - name: judul
+        label: Judul
+        description: Nama yang gampang, misalnya "Pajak penghasilan"
+        type: string
+        required: true
+      - name: nomor
+        label: Nomor resmi
+        description: Misalnya "UU 7 Tahun 1983 (UU PPh)"
+        type: string
+        required: true
+      - name: topik
+        label: Topik
+        description: Keuangan muncul di MoneyTalk, Pajak muncul di TaxTalk.
+        type: select
+        required: true
+        options:
+          values: [Pajak, Keuangan, Usaha]
+      - name: status
+        label: Status aturan
+        type: select
+        required: true
+        default: Berlaku
+        options:
+          values: [Berlaku, Sudah diubah, Berlaku sebagian, Dicabut]
+      - name: pakai
+        label: Masih dipakai?
+        description: Satu kalimat. Misalnya "Masih, tapi sudah empat kali diubah."
+        type: string
+      - name: jenis
+        label: Jenis aturan
+        type: select
+        required: true
+        options:
+          values: [UU, PP, PMK, PER, KEP, Pengumuman, SKB, Keputusan Menteri, Standar akuntansi]
+      - name: tahun
+        label: Tahun
+        type: number
+        required: true
+      - name: resmi
+        label: Judul resminya
+        type: string
+      - name: tema
+        label: Bahasan
+        description: Dua atau tiga kata, misalnya "Coretax dan SPT"
+        type: string
+      - name: siapa
+        label: Buat siapa
+        description: Pilih Umum kalau kena semua orang. Selain itu boleh lebih dari satu.
+        type: select
+        required: true
+        options:
+          multiple: true
+          values: [Umum, Pribadi, UMKM, Perusahaan, Yayasan dan koperasi]
+      - name: jawaban
+        label: Intinya
+        description: Satu atau dua kalimat. Ini yang muncul di daftar aturan.
+        type: text
+        required: true
+      - name: body
+        label: Yang paling sering kepakai
+        description: Jelaskan dengan bahasa sehari-hari, lalu beri contoh angka.
+        type: rich-text
+      - name: kena
+        label: Berlaku buat siapa?
+        description: Siapa yang terdampak dan apa yang perlu dilakukan.
+        type: text
+      - name: tetap
+        label: Tanggal ditetapkan
+        type: date
+      - name: undang
+        label: Tanggal diundangkan
+        type: date
+      - name: berlaku
+        label: Mulai berlaku
+        type: date
+      - name: lembar
+        label: Lembaran
+        type: string
+      - name: bpk
+        label: Tautan di JDIH BPK
+        type: string
+      - name: riwayat
+        label: Hubungan dengan aturan lain
+        description: Cukup isi di aturan yang lebih baru. Di aturan lamanya muncul sendiri.
+        type: object
+        list: true
+        fields:
+          - name: hubungan
+            label: Hubungan
+            type: select
+            required: true
+            options:
+              values: [Mengubah, Mencabut, Mencabut sebagian, Diubah oleh, Dibatasi oleh]
+          - name: nomor
+            label: Nomor aturannya
+            type: string
+            required: true
+          - name: aturan
+            label: Pilih kalau sudah ada di daftar
+            type: reference
+            options:
+              collection: aturan
+              value: '{basename}'
+          - name: catatan
+            label: Catatan
+            type: string
+          - name: tanggal
+            label: Tanggal
+            type: date
+      - name: berkas
+        label: Naskah untuk diunduh
+        type: object
+        list: true
+        fields:
+          - name: nama
+            label: Nama
+            type: string
+          - name: berkas
+            label: Alamat berkas
+            type: string
+          - name: ukuran
+            label: Ukuran
+            type: string
+      - name: sumber
+        label: Sumber
+        type: object
+        list: true
+        fields:
+          - name: nama
+            label: Nama aturan atau artikel
+            type: string
+            required: true
+          - name: tautan
+            label: Tautan
+            type: string
+      - name: dicek
+        label: Terakhir dicek
+        type: date
+      - name: published
+        label: Tayangkan
+        description: Matikan kalau masih draf.
+        type: boolean
+        default: true
