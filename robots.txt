@@ -1,0 +1,4 @@
+User-agent: *
+Disallow:
+
+Sitemap: https://iniwahid.github.io/sitemap.xml
