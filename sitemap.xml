@@ -15,5 +15,6 @@
 <url><loc>https://iniwahid.github.io/baca/edukasi/</loc></url>
 <url><loc>https://iniwahid.github.io/baca/berita/</loc></url>
 <url><loc>https://iniwahid.github.io/aturan/</loc></url>
+<url><loc>https://iniwahid.github.io/kalender-pajak-2027/</loc></url>
 {% assign semua = site.tulisan | concat: site.aturan %}{% for t in semua %}<url><loc>{{ site.url }}{{ t.url }}</loc>{% assign ubah = t.dicek | default: t.tanggal %}{% if ubah and ubah != "" %}<lastmod>{{ ubah | date: "%Y-%m-%d" }}</lastmod>{% endif %}</url>
 {% endfor %}</urlset>
