@@ -27,7 +27,7 @@ sumber:
   - nama: DDTCNews, musim lapor SPT 2026 dimulai 1 Januari
     tautan: https://news.ddtc.co.id/berita/nasional/1825242/musim-lapor-spt-2026-dimulai-1-januari-djp-jamin-kesiapan-coretax
 dicek: 2027-01-02
-published: false
+published: true
 ---
 Yang bikin lapor SPT terasa lama biasanya bukan mengisinya, tapi mencari dokumennya. Kalau semuanya sudah terkumpul di satu folder, sisanya tinggal memindahkan angka.
 
