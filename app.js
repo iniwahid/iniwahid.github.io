@@ -1,6 +1,6 @@
 {
 // Alamat Apps Script untuk papan skor dan komentar
-const PAPAN='https://script.google.com/macros/s/AKfycbwS8AKf-6QHnZS6yV520B2NYpMxwt6pY2mfbAQp2DgV4fJhjau1nditE_vyVqfQMZOn/exec';
+const PAPAN='https://script.google.com/macros/s/AKfycbzaQ_Y84zRBp1SQbCke9p6gXju3f1HMz1tPQ6rBD1r6S7SRcWyd4fHiHBKboKsMUVLWSA/exec';
 const $=i=>document.getElementById(i),now=new Date(),T=[now.getFullYear(),now.getMonth(),now.getDate()];
 const B=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const rp=x=>'Rp'+Math.round(x).toLocaleString('id-ID');
